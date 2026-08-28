@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgriTech Pro - Crop & Machine Matcher</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        agri: {
+                            50: '#f0fdf4',
+                            100: '#dcfce7',
+                            500: '#22c55e',
+                            600: '#16a34a',
+                            700: '#15803d',
+                            800: '#166534',
+                            900: '#14532d',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="h-full bg-slate-900 text-slate-100 font-sans antialiased flex flex-col">
+
+    <!-- App Header -->
+    <header class="bg-slate-800 border-b border-slate-700 px-6 py-4 flex items-center justify-between sticky top-0 z-50 shadow-md">
+        <div class="flex items-center space-x-3">
+            <div class="bg-agri-600 text-white p-2.5 rounded-xl flex items-center justify-center shadow-lg shadow-agri-600/30">
+                <i class="fa-solid fa-tractor text-xl"></i>
+            </div>
+            <div>
+                <h1 class="font-bold text-lg text-white flex items-center gap-2">
+                    AgriTech Store 
+                    <span class="text-xs bg-agri-500/20 text-agri-400 border border-agri-500/30 px-2 py-0.5 rounded-full font-medium">v2.5 Pro</span>
+                </h1>
+                <p class="text-xs text-slate-400">Crop Production & Machinery Intelligence Hub</p>
+            </div>
+        </div>
+        <div class="flex items-center space-x-3">
+            <button onclick="switchTab('store')" id="nav-store" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-agri-600 text-white shadow-md shadow-agri-600/20 flex items-center gap-2">
+                <i class="fa-solid fa-store"></i> App Store
+            </button>
+            <button onclick="switchTab('analyzer')" id="nav-analyzer" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Live Matcher AI
+            </button>
+            <button onclick="switchTab('library')" id="nav-library" class="px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-700 flex items-center gap-2">
+                <i class="fa-solid fa-book-open"></i> My Farm Deck
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 overflow-y-auto p-4 md:p-8 max-w-7xl mx-auto w-full">
+
+        <!-- TAB 1: APP STORE / DISCOVERY -->
+        <div id="tab-store" class="space-y-6">
+            <!-- Hero Banner -->
+            <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-agri-900 via-slate-800 to-slate-900 border border-slate-700/80 p-8 shadow-2xl">
+                <div class="absolute right-0 top-0 translate-x-12 -translate-y-12 w-96 h-96 bg-agri-500/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="relative z-10 max-w-2xl">
+                    <span class="bg-agri-500/20 text-agri-400 text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full border border-agri-500/30">Smart Farming Ecosystem</span>
+                    <h2 class="text-3xl md:text-4xl font-extrabold text-white mt-3 tracking-tight">Transform Your Farmland with AI Precision</h2>
+                    <p class="text-slate-300 mt-2 text-sm md:text-base leading-relaxed">Instantly analyze soil composition, weather patterns, and topography. Discover top crop yields and automated machinery optimized for maximum viability.</p>
+                    <div class="mt-6 flex flex-wrap gap-4">
+                        <button onclick="switchTab('analyzer')" class="bg-agri-600 hover:bg-agri-500 text-white font-semibold px-6 py-3 rounded-2xl shadow-lg shadow-agri-600/30 transition-all flex items-center gap-2">
+                            <i class="fa-solid fa-bolt"></i> Launch Live Matcher
+                        </button>
+                        <button onclick="scrollToFeatured()" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 font-semibold px-6 py-3 rounded-2xl transition-all">
+                            Explore Catalog
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Category Filters -->
+            <div class="flex items-center justify-between">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-layer-group text-agri-500"></i> Featured Agricultural Suites
+                </h3>
+                <div class="flex gap-2">
+                    <button onclick="filterCatalog('all')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-agri-600 text-white transition-all">All</button>
+                    <button onclick="filterCatalog('grains')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Grains & Cereals</button>
+                    <button onclick="filterCatalog('horticulture')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Horticulture</button>
+                    <button onclick="filterCatalog('industrial')" class="cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all">Industrial</button>
+                </div>
+            </div>
+
+            <!-- Catalog Grid -->
+            <div id="catalog-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Dynamically Populated -->
+            </div>
+        </div>
+
+        <!-- TAB 2: LIVE ANALYZER & MACHINE IDENTIFIER -->
+        <div id="tab-analyzer" class="hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="max-w-3xl">
+                    <span class="text-agri-400 text-xs font-bold uppercase tracking-wider">AI Terrain & Machinery Diagnostics</span>
+                    <h2 class="text-2xl md:text-3xl font-extrabold text-white mt-1">Input Your Land Details or Upload Terrain Photo</h2>
+                    <p class="text-slate-400 text-sm mt-1">Our neural engine processes your region's soil type, climate, and topography to recommend optimal crops, heavy machinery, and sustainable farming blueprints.</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mt-8">
+                    <!-- Input Form Column -->
+                    <div class="space-y-6">
+                        <!-- Upload Image Box -->
+                        <div class="border-2 border-dashed border-slate-600 hover:border-agri-500 rounded-2xl p-6 text-center bg-slate-900/50 transition-all cursor-pointer relative" id="drop-zone" onclick="document.getElementById('file-input').click()">
+                            <input type="file" id="file-input" class="hidden" accept="image/*" onchange="handleImageUpload(event)">
+                            <div id="upload-preview-container" class="hidden mb-3">
+                                <img id="uploaded-preview" class="max-h-40 mx-auto rounded-xl object-cover shadow-md" alt="Preview">
+                            </div>
+                            <div id="upload-prompt">
+                                <div class="w-12 h-12 bg-agri-500/10 text-agri-400 rounded-2xl flex items-center justify-center mx-auto mb-3 border border-agri-500/30">
+                                    <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
+                                </div>
+                                <p class="text-sm font-semibold text-slate-200">Click to upload terrain photo or drag & drop</p>
+                                <p class="text-xs text-slate-400 mt-1">Supports JPG, PNG (Detects soil condition & topography)</p>
+                            </div>
+                        </div>
+
+                        <!-- Manual Input Fields -->
+                        <div class="space-y-4">
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Region / Location Description</label>
+                                <input type="text" id="input-location" placeholder="e.g., Central Valley, California / Sloping hills, Batangas" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-agri-500 transition-all">
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Soil Type</label>
+                                    <select id="input-soil" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-agri-500 transition-all">
+                                        <option value="Loamy">Loamy (Balanced Nutrient)</option>
+                                        <option value="Clay">Clay (Heavy & Retentive)</option>
+                                        <option value="Sandy">Sandy (Fast Draining)</option>
+                                        <option value="Silt">Silt (Moisture Rich)</option>
+                                        <option value="Volcanic">Volcanic Ash (Mineral Dense)</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Climate / Weather</label>
+                                    <select id="input-climate" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-agri-500 transition-all">
+                                        <option value="Tropical">Tropical & Humid</option>
+                                        <option value="Arid">Arid / Semi-Arid</option>
+                                        <option value="Temperate">Temperate (4 Seasons)</option>
+                                        <option value="Mediterranean">Mediterranean</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1">Farm Scale & Topography</label>
+                                <select id="input-topography" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-4 py-3 text-sm text-white focus:outline-none focus:border-agri-500 transition-all">
+                                    <option value="Flat Plain (Large Scale)">Flat Plain (Large Scale)</option>
+                                    <option value="Rolling Hills / Terraced">Rolling Hills / Terraced</option>
+                                    <option value="Steep Slopes (Manual/Compact)">Steep Slopes (Manual/Compact)</option>
+                                    <option value="Greenhouse / Controlled">Greenhouse / Controlled Environment</option>
+                                </select>
+                            </div>
+
+                            <button onclick="runAnalysis()" id="analyze-btn" class="w-full bg-agri-600 hover:bg-agri-500 text-white font-bold py-3.5 px-6 rounded-xl shadow-lg shadow-agri-600/30 transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-microchip"></i> Run Deep Analysis & Machine Match
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Analysis Output Container -->
+                    <div id="analysis-results" class="bg-slate-900 border border-slate-700/80 rounded-2xl p-6 flex flex-col justify-center items-center text-center relative overflow-hidden">
+                        <div id="analysis-placeholder" class="py-16 space-y-4">
+                            <div class="w-16 h-16 bg-slate-800 text-slate-500 rounded-full flex items-center justify-center mx-auto text-2xl">
+                                <i class="fa-solid fa-chart-line"></i>
+                            </div>
+                            <h4 class="text-lg font-semibold text-slate-300">Awaiting Farm Parameters</h4>
+                            <p class="text-xs text-slate-500 max-w-xs mx-auto">Upload an image or fill out your region details on the left and click run analysis to generate professional recommendations.</p>
+                        </div>
+
+                        <div id="analysis-loading" class="hidden py-16 space-y-4">
+                            <div class="w-12 h-12 border-4 border-agri-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+                            <p class="text-sm font-medium text-slate-300 animate-pulse">Running Neural Agricultural Simulation...</p>
+                        </div>
+
+                        <div id="analysis-content" class="hidden w-full text-left space-y-6">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: MY FARM DECK -->
+        <div id="tab-library" class="hidden space-y-6">
+            <div class="bg-slate-800 border border-slate-700 rounded-3xl p-6 md:p-8 shadow-xl">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-white">Your Saved Farm Blueprints</h2>
+                        <p class="text-xs text-slate-400">Quick access to your saved crop systems and machinery checklists.</p>
+                    </div>
+                    <button onclick="clearSavedDecks()" class="text-xs text-rose-400 hover:text-rose-300 bg-rose-500/10 border border-rose-500/20 px-3 py-1.5 rounded-xl transition-all">Clear Deck</button>
+                </div>
+                <div id="saved-deck-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Populated dynamically -->
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Detailed Modal -->
+    <div id="detail-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-slate-800 border border-slate-700 rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative animate-in fade-in zoom-in duration-200">
+            <button onclick="closeModal()" class="absolute right-5 top-5 text-slate-400 hover:text-white bg-slate-700/50 hover:bg-slate-700 w-9 h-9 rounded-full flex items-center justify-center transition-all z-10">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+            <div id="modal-body" class="p-6 md:p-8 space-y-6">
+                <!-- Dynamically populated -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-6 right-6 bg-agri-600 text-white px-5 py-3 rounded-2xl shadow-2xl z-50 transform translate-y-20 opacity-0 transition-all duration-300 flex items-center gap-3 font-medium text-sm">
+        <i class="fa-solid fa-circle-check text-lg"></i>
+        <span id="toast-msg">Action completed successfully!</span>
+    </div>
+
+    <script>
+        // Catalog Database
+        const agriculturalCatalog = [
+            {
+                id: 1,
+                name: "Precision Grain & Corn System",
+                category: "grains",
+                badge: "High Yield",
+                rating: 4.9,
+                downloads: "12.4k active farms",
+                image: "https://images.unsplash.com/photo-1595974482597-4f6c4f7bc149?w=600&auto=format&fit=crop&q=80",
+                fallbackImage: "https://placehold.co/600x400/1e293b/22c55e?text=Corn+System",
+                description: "Optimized for large-scale flat plains with rich loamy soils. Combines automated seed drills and heavy combine harvesters.",
+                soil: "Loamy / Silt",
+                climate: "Temperate / Subtropical",
+                machine: "John Deere S700 Combine Harvester & 1775NT Planter",
+                analysis: {
+                    viability: "96% High Commercial ROI",
+                    waterNeeds: "Moderate (550-700mm / season)",
+                    fertility: "High Nitrogen & Phosphorus requirement",
+                    riskFactors: "Drought during tasseling phase, Corn rootworm."
+                },
+                practices: [
+                    "Zero-tillage or minimum till to retain moisture.",
+                    "Variable Rate Application (VRA) for fertilizers.",
+                    "Crop rotation with soybeans to fix natural nitrogen."
+                ]
+            },
+            {
+                id: 2,
+                name: "Terraced Paddy Rice Ecosystem",
+                category: "grains",
+                badge: "Top Seller",
+                rating: 4.8,
+                downloads: "18.2k active farms",
+                image: "https://images.unsplash.com/photo-1536599018102-9f803c140fc1?w=600&auto=format&fit=crop&q=80",
+                fallbackImage: "https://placehold.co/600x400/1e293b/22c55e?text=Rice+Paddy",
+                description: "Engineered for flooded or water-retentive clay soils, featuring specialized compact rotary tillers and precision transplanters.",
+                soil: "Clay / Clay Loam",
+                climate: "Tropical / Monsoon",
+                machine: "Kubota SPV-6DX Rice Transplanter & DC-70G Combine",
+                analysis: {
+                    viability: "94% Stable Staple Income",
+                    waterNeeds: "High (Continuous shallow flooding 5-10cm)",
+                    fertility: "Moderate Nitrogen, Potassium rich soil",
+                    riskFactors: "Typhoon lodging, stem borer infestation."
+                },
+                practices: [
+                    "Alternate Wetting and Drying (AWD) water management.",
+                    "Direct seeding vs traditional seedling transplantation.",
+                    "Integrated Pest Management (IPM) using beneficial ducks/fish."
+                ]
+            },
+            {
+                id: 3,
+                name: "Precision Vineyard & Berry Farm",
+                category: "horticulture",
+                badge: "Premium Export",
+                rating: 4.7,
+                downloads: "8.9k active farms",
+                image: "https://images.unsplash.com/photo-1506377247377-2a5b3b417ebb?w=600&auto=format&fit=crop&q=80",
+                fallbackImage: "https://placehold.co/600x400/1e293b/22c55e?text=Vineyard",
+                description: "Designed for sloping hills and Mediterranean climates. Uses narrow-track orchard tractors and automated drip fertigation.",
+                soil: "Sandy Loam / Volcanic",
+                climate: "Mediterranean / Temperate",
+                machine: "New Holland T4F Narrow Orchard Tractor & Pellenc Optimo Harvester",
+                analysis: {
+                    viability: "92% High Margin Yield",
+                    waterNeeds: "Controlled Drip (Low-Moderate)",
+                    fertility: "Balanced Potassium and Micronutrients",
+                    riskFactors: "Powdery mildew, late spring frost."
+                },
+                practices: [
+                    "Vertical shoot positioning (VSP) canopy management.",
+                    "Precision drip irrigation with soil moisture telemetry.",
+                    "Cover cropping between vine rows for weed suppression."
+                ]
+            },
+            {
+                id: 4,
+                name: "Industrial Sugarcane & Biomass",
+                category: "industrial",
+                badge: "Heavy Duty",
+                rating: 4.6,
+                downloads: "6.5k active farms",
+                image: "https://images.unsplash.com/photo-1589923188900-85dae523342b?w=600&auto=format&fit=crop&q=80",
+                fallbackImage: "https://placehold.co/600x400/1e293b/22c55e?text=Sugarcane",
+                description: "Massive scale production for tropical lowlands. Utilizes high-horsepower crawler tractors and sugarcane chopper harvesters.",
+                soil: "Deep Loam / Alluvial Clay",
+                climate: "Tropical / Humid",
+                machine: "Case IH Austoft 9000 Sugarcane Harvester & Steiger 620",
+                analysis: {
+                    viability: "89% Industrial Demand",
+                    waterNeeds: "High (1500-2500mm annual rainfall)",
+                    fertility: "Heavy N-P-K replenishment needed post-harvest",
+                    riskFactors: "Soil compaction from heavy loads, sugarcane borer."
+                },
+                practices: [
+                    "Green cane harvesting (avoiding burning) to retain soil organic carbon.",
+                    "Ratoon management and subsoiling to break hardpan.",
+                    "Mill mud (filter cake) recycling as organic fertilizer."
+                ]
+            },
+            {
+                id: 5,
+                name: "High-Tech Greenhouse Hydroponics",
+                category: "horticulture",
+                badge: "Smart Agri",
+                rating: 4.9,
+                downloads: "15.1k active farms",
+                image: "https://images.unsplash.com/photo-1585320806297-9794b3e4eeae?w=600&auto=format&fit=crop&q=80",
+                fallbackImage: "https://placehold.co/600x400/1e293b/22c55e?text=Greenhouse",
+                description: "Controlled environment agriculture (CEA) for leafy greens and tomatoes. Automated climate control, LED lighting, and nutrient dosing rigs.",
+                soil: "Soilless Media (Coco Coir / Rockwool)",
+                climate: "Controlled Indoor / Any Climate",
+                machine: "Priva Compass Climate Controller & Automated Nutrient Dosing Rig",
+                analysis: {
+                    viability: "98% Year-Round Yield Consistency",
+                    waterNeeds: "Closed-loop recirculating (90% water saving)",
+                    fertility: "Precision EC and pH monitored nutrient solution",
+                    riskFactors: "Power failure risk, system pump breakdown."
+                },
+                practices: [
+                    "Closed-loop nutrient film technique (NFT) or deep water culture.",
+                    "Integrated biological pest control (beneficial insects).",
+                    "Automated photoperiod and CO2 enrichment."
+                ]
+            }
+        ];
+
+        let savedDeck = JSON.parse(localStorage.getItem('agri_saved_deck') || '[]');
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderCatalog('all');
+            renderSavedDeck();
+        };
+
+        // Switch Tabs
+        function switchTab(tabName) {
+            document.getElementById('tab-store').classList.add('hidden');
+            document.getElementById('tab-analyzer').classList.add('hidden');
+            document.getElementById('tab-library').classList.add('hidden');
+
+            document.getElementById('nav-store').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-700 flex items-center gap-2";
+            document.getElementById('nav-analyzer').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-700 flex items-center gap-2";
+            document.getElementById('nav-library').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all text-slate-300 hover:bg-slate-700 flex items-center gap-2";
+
+            if(tabName === 'store') {
+                document.getElementById('tab-store').classList.remove('hidden');
+                document.getElementById('nav-store').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-agri-600 text-white shadow-md shadow-agri-600/20 flex items-center gap-2";
+            } else if(tabName === 'analyzer') {
+                document.getElementById('tab-analyzer').classList.remove('hidden');
+                document.getElementById('nav-analyzer').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-agri-600 text-white shadow-md shadow-agri-600/20 flex items-center gap-2";
+            } else if(tabName === 'library') {
+                document.getElementById('tab-library').classList.remove('hidden');
+                document.getElementById('nav-library').className = "px-4 py-2 rounded-xl text-sm font-semibold transition-all bg-agri-600 text-white shadow-md shadow-agri-600/20 flex items-center gap-2";
+                renderSavedDeck();
+            }
+        }
+
+        function scrollToFeatured() {
+            window.scrollTo({ top: 400, behavior: 'smooth' });
+        }
+
+        // Render Catalog Grid
+        function renderCatalog(category) {
+            const grid = document.getElementById('catalog-grid');
+            grid.innerHTML = '';
+
+            const filtered = category === 'all' ? agriculturalCatalog : agriculturalCatalog.filter(item => item.category === category);
+
+            // Update category button styles
+            document.querySelectorAll('.cat-btn').forEach(btn => {
+                btn.className = "cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition-all";
+            });
+            event && event.target && (event.target.className = "cat-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-agri-600 text-white transition-all");
+
+            filtered.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-800 border border-slate-700 rounded-3xl overflow-hidden hover:border-agri-500/50 transition-all duration-300 flex flex-col shadow-lg group";
+                card.innerHTML = `
+                    <div class="relative h-48 overflow-hidden bg-slate-900">
+                        <img src="${item.image}" onerror="this.src='${item.fallbackImage}'" alt="${item.name}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="absolute top-3 left-3 bg-slate-900/80 backdrop-blur-md text-agri-400 border border-slate-700 text-xs font-bold px-3 py-1 rounded-full">
+                            ${item.badge}
+                        </div>
+                        <div class="absolute bottom-3 right-3 bg-slate-900/80 backdrop-blur-md text-amber-400 text-xs font-bold px-2.5 py-1 rounded-xl flex items-center gap-1 border border-slate-700">
+                            <i class="fa-solid fa-star"></i> ${item.rating}
+                        </div>
+                    </div>
+                    <div class="p-6 flex-1 flex flex-col justify-between space-y-4">
+                        <div>
+                            <h4 class="text-lg font-bold text-white group-hover:text-agri-400 transition-colors">${item.name}</h4>
+                            <p class="text-xs text-slate-400 mt-1 line-clamp-2">${item.description}</p>
+                        </div>
+                        <div class="space-y-2 pt-2 border-t border-slate-700/60 text-xs text-slate-300">
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400"><i class="fa-solid fa-seedling text-agri-500 mr-1.5"></i> Soil:</span>
+                                <span class="font-medium text-slate-200">${item.soil}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <span class="text-slate-400"><i class="fa-solid fa-tractor text-agri-500 mr-1.5"></i> Machine:</span>
+                                <span class="font-medium text-slate-200 truncate max-w-[180px]">${item.machine}</span>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3 pt-2">
+                            <button onclick="openDetailModal(${item.id})" class="flex-1 bg-slate-700 hover:bg-slate-600 text-white font-semibold py-2.5 rounded-xl text-xs transition-all flex items-center justify-center gap-2">
+                                <i class="fa-solid fa-chart-pie"></i> Detailed Analysis
+                            </button>
+                            <button onclick="saveToDeck(${item.id})" class="bg-agri-600/20 border border-agri-500/30 hover:bg-agri-600 text-agri-400 hover:text-white p-2.5 rounded-xl text-xs transition-all flex items-center justify-center">
+                                <i class="fa-solid fa-bookmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter Catalog
+        function filterCatalog(category) {
+            renderCatalog(category);
+        }
+
+        // Image Upload Handler
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('uploaded-preview').src = e.target.result;
+                    document.getElementById('upload-preview-container').classList.remove('hidden');
+                    document.getElementById('upload-prompt').classList.add('hidden');
+                    showToast("Terrain photo uploaded & scanned successfully!");
+                }
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Run Analysis Simulator
+        function runAnalysis() {
+            const location = document.getElementById('input-location').value || "Custom Farm Region";
+            const soil = document.getElementById('input-soil').value;
+            const climate = document.getElementById('input-climate').value;
+            const topography = document.getElementById('input-topography').value;
+
+            document.getElementById('analysis-placeholder').classList.add('hidden');
+            document.getElementById('analysis-content').classList.add('hidden');
+            document.getElementById('analysis-loading').classList.remove('hidden');
+
+            setTimeout(() => {
+                document.getElementById('analysis-loading').classList.add('hidden');
+                
+                // Match with closest catalog item or synthesize dynamic result
+                let matched = agriculturalCatalog[0];
+                if(soil === 'Clay') matched = agriculturalCatalog[1];
+                if(soil === 'Sandy' || soil === 'Volcanic') matched = agriculturalCatalog[2];
+                if(topography.includes('Steep') || topography.includes('Greenhouse')) matched = agriculturalCatalog[4];
+
+                const contentDiv = document.getElementById('analysis-content');
+                contentDiv.innerHTML = `
+                    <div class="flex items-center justify-between border-b border-slate-800 pb-4">
+                        <div>
+                            <span class="text-xs bg-agri-500/20 text-agri-400 px-3 py-1 rounded-full border border-agri-500/30 font-bold">Analysis Complete</span>
+                            <h3 class="text-xl font-extrabold text-white mt-1">${location}</h3>
+                        </div>
+                        <span class="text-xs text-slate-400"><i class="fa-solid fa-clock mr-1"></i> Just now</span>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60">
+                            <span class="text-xs text-slate-400 block font-medium">Recommended Crop System</span>
+                            <span class="text-sm font-bold text-agri-400 mt-1 block">${matched.name}</span>
+                        </div>
+                        <div class="bg-slate-800/80 p-4 rounded-xl border border-slate-700/60">
+                            <span class="text-xs text-slate-400 block font-medium">Viability Score</span>
+                            <span class="text-sm font-bold text-emerald-400 mt-1 block">${matched.analysis.viability}</span>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Optimal Machinery Match</h4>
+                        <div class="bg-slate-800 p-4 rounded-xl border border-slate-700 flex items-center gap-4">
+                            <div class="w-10 h-10 bg-agri-600/20 text-agri-400 rounded-xl flex items-center justify-center flex-shrink-0 border border-agri-500/30">
+                                <i class="fa-solid fa-tractor"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-sm font-bold text-white">${matched.machine}</h5>
+                                <p class="text-xs text-slate-400 mt-0.5">Matched for ${soil} soil & ${topography}</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Viability & Agronomic Analysis</h4>
+                        <div class="bg-slate-800/50 p-4 rounded-xl border border-slate-700/60 space-y-2 text-xs text-slate-300">
+                            <div class="flex justify-between"><span class="text-slate-400">Water Requirements:</span> <span class="font-medium">${matched.analysis.waterNeeds}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Soil Fertility Index:</span> <span class="font-medium">${matched.analysis.fertility}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Primary Risk Factors:</span> <span class="font-medium text-rose-400">${matched.analysis.riskFactors}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recommended Agricultural Practices</h4>
+                        <ul class="space-y-2 text-xs text-slate-300">
+                            ${matched.practices.map(p => `<li class="flex items-start gap-2 bg-slate-800/40 p-2.5 rounded-lg border border-slate-700/40"><i class="fa-solid fa-check text-agri-500 mt-0.5"></i> ${p}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="flex gap-3 pt-2">
+                        <button onclick="saveToDeck(${matched.id})" class="flex-1 bg-agri-600 hover:bg-agri-500 text-white font-semibold py-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-agri-600/20">
+                            <i class="fa-solid fa-bookmark"></i> Save Blueprint to Deck
+                        </button>
+                    </div>
+                `;
+                contentDiv.classList.remove('hidden');
+                showToast("Deep agricultural analysis successfully generated!");
+            }, 1200);
+        }
+
+        // Modal View for Detailed Analysis
+        function openDetailModal(id) {
+            const item = agriculturalCatalog.find(i => i.id === id);
+            if(!item) return;
+
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = `
+                <div class="relative h-56 rounded-2xl overflow-hidden bg-slate-900 mb-6">
+                    <img src="${item.image}" onerror="this.src='${item.fallbackImage}'" alt="${item.name}" class="w-full h-full object-cover">
+                    <div class="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent"></div>
+                    <div class="absolute bottom-4 left-4 right-4">
+                        <span class="text-xs bg-agri-500/20 text-agri-400 border border-agri-500/30 px-3 py-1 rounded-full font-bold">${item.badge}</span>
+                        <h3 class="text-2xl font-extrabold text-white mt-1">${item.name}</h3>
+                    </div>
+                </div>
+
+                <div class="space-y-6">
+                    <div>
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2">Overview</h4>
+                        <p class="text-sm text-slate-300 leading-relaxed">${item.description}</p>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/60">
+                            <span class="text-xs text-slate-400 block">Recommended Soil</span>
+                            <span class="text-sm font-bold text-white mt-0.5 block">${item.soil}</span>
+                        </div>
+                        <div class="bg-slate-900/60 p-4 rounded-xl border border-slate-700/60">
+                            <span class="text-xs text-slate-400 block">Optimal Climate</span>
+                            <span class="text-sm font-bold text-white mt-0.5 block">${item.climate}</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-slate-900 p-4 rounded-xl border border-slate-700 space-y-2">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-agri-400 flex items-center gap-2">
+                            <i class="fa-solid fa-tractor"></i> Primary Machinery Fleet
+                        </h4>
+                        <p class="text-sm font-semibold text-white">${item.machine}</p>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Deep Viability Analysis</h4>
+                        <div class="bg-slate-900/50 p-4 rounded-xl border border-slate-700 space-y-2 text-xs text-slate-300">
+                            <div class="flex justify-between"><span class="text-slate-400">Commercial Viability:</span> <span class="font-bold text-emerald-400">${item.analysis.viability}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Water Consumption:</span> <span class="font-medium">${item.analysis.waterNeeds}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Soil Fertility Index:</span> <span class="font-medium">${item.analysis.fertility}</span></div>
+                            <div class="flex justify-between"><span class="text-slate-400">Risk Factors:</span> <span class="font-medium text-rose-400">${item.analysis.riskFactors}</span></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Recommended Agricultural Practices</h4>
+                        <ul class="space-y-2 text-xs text-slate-300">
+                            ${item.practices.map(p => `<li class="flex items-start gap-2 bg-slate-900/50 p-3 rounded-xl border border-slate-700/50"><i class="fa-solid fa-check text-agri-500 mt-0.5"></i> ${p}</li>`).join('')}
+                        </ul>
+                    </div>
+
+                    <div class="flex gap-3 pt-4 border-t border-slate-700">
+                        <button onclick="saveToDeck(${item.id}); closeModal();" class="flex-1 bg-agri-600 hover:bg-agri-500 text-white font-semibold py-3 rounded-xl text-xs transition-all flex items-center justify-center gap-2 shadow-lg shadow-agri-600/20">
+                            <i class="fa-solid fa-bookmark"></i> Save to Farm Deck
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-modal').classList.remove('hidden');
+            document.getElementById('detail-modal').classList.add('flex');
+        }
+
+        function closeModal() {
+            document.getElementById('detail-modal').classList.add('hidden');
+            document.getElementById('detail-modal').classList.remove('flex');
+        }
+
+        // Saved Deck Management
+        function saveToDeck(id) {
+            const item = agriculturalCatalog.find(i => i.id === id);
+            if(item && !savedDeck.some(d => d.id === id)) {
+                savedDeck.push(item);
+                localStorage.setItem('agri_saved_deck', JSON.stringify(savedDeck));
+                showToast(`"${item.name}" saved to your Farm Deck!`);
+            } else {
+                showToast("Blueprint is already in your Farm Deck!");
+            }
+        }
+
+        function renderSavedDeck() {
+            const container = document.getElementById('saved-deck-container');
+            container.innerHTML = '';
+
+            if(savedDeck.length === 0) {
+                container.innerHTML = `
+                    <div class="col-span-2 py-16 text-center space-y-3 bg-slate-900/50 rounded-2xl border border-slate-700/60">
+                        <div class="w-12 h-12 bg-slate-800 text-slate-500 rounded-full flex items-center justify-center mx-auto text-xl">
+                            <i class="fa-solid fa-bookmark"></i>
+                        </div>
+                        <h4 class="text-base font-semibold text-slate-300">Your Farm Deck is Empty</h4>
+                        <p class="text-xs text-slate-500">Save blueprints from the App Store or Live Matcher to review them here anytime.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            savedDeck.forEach(item => {
+                const card = document.createElement('div');
+                card.className = "bg-slate-900 border border-slate-700 rounded-2xl p-4 flex gap-4 items-center justify-between shadow-md";
+                card.innerHTML = `
+                    <div class="flex items-center gap-4">
+                        <img src="${item.image}" onerror="this.src='${item.fallbackImage}'" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover">
+                        <div>
+                            <h4 class="text-sm font-bold text-white">${item.name}</h4>
+                            <p class="text-xs text-slate-400 mt-0.5"><i class="fa-solid fa-tractor text-agri-500 mr-1"></i> ${item.machine.split('&')[0]}</p>
+                            <span class="inline-block mt-2 text-[10px] bg-agri-500/20 text-agri-400 border border-agri-500/30 px-2.5 py-0.5 rounded-full font-bold">${item.analysis.viability}</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-col gap-2">
+                        <button onclick="openDetailModal(${item.id})" class="bg-slate-800 hover:bg-slate-700 text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition-all">View</button>
+                        <button onclick="removeFromDeck(${item.id})" class="text-xs text-rose-400 hover:text-rose-300 px-3 py-1.5 rounded-xl bg-rose-500/10 transition-all">Remove</button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function removeFromDeck(id) {
+            savedDeck = savedDeck.filter(d => d.id !== id);
+            localStorage.setItem('agri_saved_deck', JSON.stringify(savedDeck));
+            renderSavedDeck();
+            showToast("Blueprint removed from deck.");
+        }
+
+        function clearSavedDecks() {
+            savedDeck = [];
+            localStorage.removeItem('agri_saved_deck');
+            renderSavedDeck();
+            showToast("Farm Deck cleared.");
+        }
+
+        // Toast Notification Trigger
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            toast.classList.add('translate-y-0', 'opacity-100');
+            setTimeout(() => {
+                toast.classList.remove('translate-y-0', 'opacity-100');
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
